@@ -2,6 +2,9 @@
 
 > Dated journal: decisions, progress, dead-ends. Newest on top.
 
+## 2026-08-31 (UX batch)
+- Live-feedback session with Greg: direct print routes (killed "Remix to print"), button icons, remix hydration dead-click fix, plan deletion, unmistakable local-vs-published cues (device panel + per-plan chips + editor status), export/import behind an Advanced disclosure. "Championship Order of Play" restyle (Fraunces/Archivo, grass-ivory-court-optic tokens) + atmospheric hero. Design system lives in Claude Design project "Tennis Workout Builder" (user can save canvas designs into its files for me to sync back).
+
 ## 2026-08-31
 - Fixed user-reported "Remix button does nothing" on published plans: pre-hydration dead-click window (SSR button renders before React attaches handlers — long on slow/phone connections). Buttons now render disabled + "Loading…" until hydrated (`56f8568`). Reproduced and verified live with a throttled-network Playwright run against prod.
 
