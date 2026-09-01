@@ -2,6 +2,9 @@
 
 > Dated journal: decisions, progress, dead-ends. Newest on top.
 
+## 2026-08-31
+- Fixed user-reported "Remix button does nothing" on published plans: pre-hydration dead-click window (SSR button renders before React attaches handlers — long on slow/phone connections). Buttons now render disabled + "Loading…" until hydrated (`56f8568`). Reproduced and verified live with a throttled-network Playwright run against prod.
+
 ## 2026-08-01 (deploy)
 - **Shipped to prod:** fast-forward merged to `main` (28 commits), pushed, deployed via ship-webapp — Coolify project `vyx0nfg1j0lvcf95bxeb3vjn`, app `nsxys5fchjnqxcgnhippepaj` (Nixpacks, port 3000), tunnel route + proxied CNAME. Live: https://tennis.zebraproject.org.
 - **Deploy gotchas hit:** (1) first build failed — `npm ci` rejected the macOS-generated lockfile (missing Linux-side optional dep `@emnapi/runtime` from `@resvg/resvg-js`); fixed by regenerating `package-lock.json` from scratch + `.nvmrc`=24 (nixpacks had picked node 22.19 < react-router 8's required 22.22). (2) `pg-provision.sh` unusable — `COOLIFY_SERVER_SSH` unset AND the mini unreachable from this network; wired `DATABASE_URL` from the Coolify API's internal DB URL instead (admin `postgres` role — scoped-role follow-up in todo). (3) Coolify env POST created BOTH prod and preview rows for `ADMIN_TOKEN`; naive jq lookup captured both lines → token mismatch until filtered `is_preview==false`.
