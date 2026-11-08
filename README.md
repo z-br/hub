@@ -23,6 +23,7 @@ Status legend: 🟢 active · 🟡 paused · ⚪ idea · ✅ done · ⚫ retired
 | [Civic Stack](projects/civic-stack/readme.md) | Umbrella: Rose Light + Better Burnside + research corpus — map, plan, conventions | hub-only (`projects/civic-stack/`) |
 | [Better Burnside](projects/burnside/readme.md) | W Burnside corridor campaign site + coalition (Astro) | `~/dev/burnside` |
 | [Tennis Workout Builder](projects/tennisworkout/readme.md) | Free tennis workout builder — wizard/remix/tracker (React Router) — [live](https://tennis.zebraproject.org) | `~/dev/tennisworkout` |
+| [The Energy Ledger](projects/energy-ledger/readme.md) | Energy claims-verification umbrella — LENR pilot + site (static HTML) | `~/dev/energy-ledger` + `~/dev/coldfusion` |
 
 ### 🟡 Paused
 | Project | What | Code |
