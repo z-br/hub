@@ -22,3 +22,18 @@ Research release progress (`~/dev/coldfusion`):
 - `release/v0.1/` drafted (three CSV tables, data dictionary, README). Not published.
 - Review tool built: `npm run review:serve` → 250-row sample, 0 reviewed.
 - Pilot spend about $39–41 of the $50 budget.
+
+### 2026-11-09 evening — validation closed out without a person
+- Model review of the 250-row sample by a different model (Fable 5.2, five
+  passes + adjudication): 228 supported, 7 true to the paper but in the wrong
+  field, 1 not stated, 14 undecided. 96.6% supported among decided rows
+  (93.5–98.3%); floor 91.2%.
+- Recall probe: 8 random papers re-read; 8 of 430 "absent" fields arguably
+  stated (all judgment calls); 2 experiments with no record.
+- The 5 zero-experiment papers: 3 correctly empty, 2 borderline.
+- Human part cut from 250 rows to a blind 42-row spot check. 0 done.
+- `release/v0.1/` now carries `validation/` and states plainly that no person
+  has checked a value. Still unpublished; licence and outreach are open.
+- Prototype site figures brought up to the current run.
+- No API spend in this step (reviewers ran in the Claude session); pilot
+  spend unchanged at about $39–41 of $50.
