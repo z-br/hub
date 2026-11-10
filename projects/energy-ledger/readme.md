@@ -1,6 +1,6 @@
 # The Energy Ledger
 
-**Status:** 🟢 active · **Updated:** 2026-11-08
+**Status:** 🟢 active · **Updated:** 2026-11-09
 
 Umbrella for the cross-domain energy verification effort: open, provenanced
 ledgers of what energy fields have claimed vs. what the evidence shows vs.
