@@ -106,6 +106,26 @@ Coolify's own Postgres (`coolify-db`) is **not** owned by role `postgres` (use t
 - **Check for crash loops:** `docker ps -a` for `Restarting`, or sort by
   `{{.RestartCount}}` via `docker inspect`. Coolify deploys default to
   `restart=unless-stopped` with **no retry cap**, so a broken build restarts forever.
+- **Unclean shutdown → Colima won't start (stale disk lock).** A hard power-off leaves
+  Lima's data-disk lock (`~/.colima/_lima/_disks/colima/in_use_by`) behind; `colima start`
+  then dies with `failed to run attach disk "colima", in use by instance "colima"`
+  (see `~/.colima/_lima/colima/ha.stderr.log`) and launchd doesn't retry. Seen 2026-05-29
+  and 2026-12-02. Manual fix: `LIMA_HOME=~/.colima/_lima limactl disk unlock colima` then
+  `launchctl kickstart -k gui/$(id -u)/homebrew.mxcl.colima`. **Automated since 2026-12-02:**
+  LaunchAgent `org.zebraproject.colima-unlock` runs `~/.local/bin/colima-unlock-stale-disk.sh`
+  at login + every 60s; it acts only when the brew colima service is loaded-but-dead, no
+  `limactl hostagent` exists, and the lock is present. Log: `/opt/homebrew/var/log/colima-unlock.log`.
+  Unattended recovery chain (verified 2026-12-02): `pmset autorestart 1` (power on after
+  power loss) → FileVault off → auto-login as `cosmo` → LaunchAgents load → lock cleared →
+  Colima + containers up. Doesn't cover a manual shutdown or a hung system.
+- **VM-only crash (hostagent dies, host stays up) → next start hangs** at
+  `Waiting for the essential requirement 3 of 3: "Explicitly start ssh ControlMaster"` and
+  `colima status` hangs too: the old VM's SSH control master (`ssh: …/_lima/colima/ssh.sock [mux]`)
+  is still alive. Kill that process and the start completes. The colima-unlock script does
+  this before kickstarting. Found in the 2026-12-02 kill test (Postgres did clean WAL recovery).
+- **Don't kill orphaned `limactl usernet` processes** left by failed starts — on exit they
+  delete the shared pidfile + sockets in `_lima/_networks/user-v2/` out from under the live
+  one. The running VM keeps working; the files are recreated on the next colima start.
 
 ## Backups
 - **Shared Postgres: Coolify scheduled backup** id `wsok6jma1m44thioe1ae009t` —
