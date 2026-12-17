@@ -42,6 +42,7 @@ Status legend: 🟢 fine · 🟡 needs attention · ⛔ don't touch without a pl
 5. **Don't** update Immich, redis or `pgvecto-rs` along the way.
    Package Center updates are fine, but read [this](#synology-packages) first.
 6. **Mac mini:** open Coolify. If an app isn't healthy, go to [deployment.md](deployment.md).
+   If everything on it is down after a power loss, go to [Host gotchas](deployment.md#host-gotchas--failure-modes).
 7. **Write it down:** add a line to [home-monitoring notes](../projects/home-monitoring/notes.md), and fix the table and date above.
 
 ## Update Home Assistant
@@ -108,5 +109,5 @@ Home Assistant tasks live in [its todo](../projects/home-monitoring/todo.md). Ev
 - [ ] 🔒 Plan the Immich upgrade (over two years of missed updates)
 - [ ] Confirm what backs up the NAS: Home Assistant config, Immich database, photos
 - [ ] Confirm whether famfam and wallacecourts run on the Mac mini. [hardening.md](hardening.md) lists them as Coolify projects, but [deployment.md](deployment.md) has no entry for either.
-- [ ] Merge branch `ops/colima-self-heal-docs` into this one. It has the Mac mini recovery steps for when Docker won't start after a power loss (2026-12-02), and corrects where backups go (Cloudflare R2). [deployment.md](deployment.md) here is missing both.
+- [ ] Merge GitHub `main` into this branch. It has Rose Light planning changes from July that aren't here yet, and `projects/roselight/todo.md` will conflict.
 - [ ] See if Node.js v18 can be uninstalled from the NAS
