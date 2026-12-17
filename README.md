@@ -4,6 +4,7 @@ My markdown-centric command center for all ongoing projects. **Code lives in its
 
 - **Cross-project tasks:** [`todo.md`](todo.md) — the rollup
 - **Quick capture:** [`inbox.md`](inbox.md) — dump now, sort later
+- **Home services:** [`docs/home-services.md`](docs/home-services.md) — what runs on the Mac mini vs. the Synology NAS, and how to update it
 - **Deployment:** [`docs/deployment.md`](docs/deployment.md) — shared Coolify + Cloudflare Tunnel infra
 - **Archive:** [`docs/archive.md`](docs/archive.md) — retired & never-launched projects
 - **Worklog convention:** [`docs/conventions/worklog.md`](docs/conventions/worklog.md) — every repo keeps a timestamped `WORKLOG.md` of agent activity
@@ -20,6 +21,11 @@ Status legend: 🟢 active · 🟡 paused · ⚪ idea · ✅ done · ⚫ retired
 | [Homepage](projects/homepage/readme.md) | Personal landing — "Greg's Workshop", Y2K/synthwave (Next.js) | `~/dev/homepage` |
 | [Houseboard](projects/houseboard/readme.md) | Family task app — monorepo, Next.js web + SwiftUI iOS (was FamilyHub) | `~/dev/Houseboard` |
 | [famfam](projects/famfam/readme.md) | Family-history wiki engine — Claude-organized memories (Next.js) | `~/dev/famfam` |
+| [Civic Stack](projects/civic-stack/readme.md) | Umbrella: Rose Light + Better Burnside + research corpus — map, plan, conventions | hub-only (`projects/civic-stack/`) |
+| [Better Burnside](projects/burnside/readme.md) | W Burnside corridor campaign site + coalition (Astro) | `~/dev/burnside` |
+| [Tennis Workout Builder](projects/tennisworkout/readme.md) | Free tennis workout builder — wizard/remix/tracker (React Router) — [live](https://tennis.zebraproject.org) | `~/dev/tennisworkout` |
+| [The Energy Ledger](projects/energy-ledger/readme.md) | Energy claims-verification umbrella — LENR pilot + site (static HTML) | `~/dev/energy-ledger` + `~/dev/coldfusion` |
+| [Home Monitoring](projects/home-monitoring/readme.md) | Home Assistant on the Synology NAS — air quality sensors + wall dashboard | hub-only |
 
 ### 🟡 Paused
 | Project | What | Code |

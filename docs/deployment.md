@@ -48,6 +48,7 @@ Status legend: 🟢 done · 🟡 in progress · ⛔ blocked
 |---|---|---|---|
 | [[homepage]] | https://home.zebraproject.org | `y5nolfv9…` / `j1qzqnjl…` | 🟢 live, `running:healthy`, `/` healthcheck |
 | [[cookthebooks]] | https://cookthebooks.app (web) · https://api.cookthebooks.app (API) | `p9rf8cepkn1dhgh0yqs3zml0` / `rkcylgmt8cc2n9d1e5ej527r` | 🟢 **live on PROD** (cut over from Vercel/DO 2026-06-20; Go API + Next.js web + OpenSearch + shared PG). Lab domains still route as fallback. |
+| [[tennisworkout]] | https://tennis.zebraproject.org | `vyx0nfg1…` / `nsxys5fc…` | 🟢 live (2026-08-01, Nixpacks, node 24 via `.nvmrc`, `/` healthcheck, migrations on boot). ⚠️ connects as PG **admin** role (pg-provision needs SSH; unreachable at deploy time) — scoped `tennisworkout_app` role pending, see project todo. `ADMIN_TOKEN` in app envs (duplicate preview row pending cleanup). |
 | [[roselight]] | https://theroselight.org (prod) · `www`→apex 301 · lab https://lab.theroselight.org · previews `<PR#>.theroselight.xyz` | web `ckgxbv0nlhgh0v52jxh2ul07` · worker `m6zinqoryw8iivs2vcptxusa` | 🟢 **live on PROD** (cut over from DigitalOcean 2026-06-21; prod DB migrated into shared PG `public` schema, DO retired). Two apps: web (**Nixpacks**, start cmd `npm run db:migrate:deploy && npm run start`) + node-cron worker (`Dockerfile.worker`, no public route — RSS sync + weekly digest). Worker is the sole RSS ingester; if stories go stale, the worker is down. **Monitoring:** worker heartbeat → healthchecks.io (`HEALTHCHECK_URL` env, ~15m period/grace, emails on miss) + Coolify container/deploy email alerts (Sentinel on). |
 
 ### cookthebooks — a second deploy pattern (Docker Compose from git)
@@ -106,6 +107,26 @@ Coolify's own Postgres (`coolify-db`) is **not** owned by role `postgres` (use t
 - **Check for crash loops:** `docker ps -a` for `Restarting`, or sort by
   `{{.RestartCount}}` via `docker inspect`. Coolify deploys default to
   `restart=unless-stopped` with **no retry cap**, so a broken build restarts forever.
+- **Unclean shutdown → Colima won't start (stale disk lock).** A hard power-off leaves
+  Lima's data-disk lock (`~/.colima/_lima/_disks/colima/in_use_by`) behind; `colima start`
+  then dies with `failed to run attach disk "colima", in use by instance "colima"`
+  (see `~/.colima/_lima/colima/ha.stderr.log`) and launchd doesn't retry. Seen 2026-05-29
+  and 2026-12-02. Manual fix: `LIMA_HOME=~/.colima/_lima limactl disk unlock colima` then
+  `launchctl kickstart -k gui/$(id -u)/homebrew.mxcl.colima`. **Automated since 2026-12-02:**
+  LaunchAgent `org.zebraproject.colima-unlock` runs `~/.local/bin/colima-unlock-stale-disk.sh`
+  at login + every 60s; it acts only when the brew colima service is loaded-but-dead, no
+  `limactl hostagent` exists, and the lock is present. Log: `/opt/homebrew/var/log/colima-unlock.log`.
+  Unattended recovery chain (verified 2026-12-02): `pmset autorestart 1` (power on after
+  power loss) → FileVault off → auto-login as `cosmo` → LaunchAgents load → lock cleared →
+  Colima + containers up. Doesn't cover a manual shutdown or a hung system.
+- **VM-only crash (hostagent dies, host stays up) → next start hangs** at
+  `Waiting for the essential requirement 3 of 3: "Explicitly start ssh ControlMaster"` and
+  `colima status` hangs too: the old VM's SSH control master (`ssh: …/_lima/colima/ssh.sock [mux]`)
+  is still alive. Kill that process and the start completes. The colima-unlock script does
+  this before kickstarting. Found in the 2026-12-02 kill test (Postgres did clean WAL recovery).
+- **Don't kill orphaned `limactl usernet` processes** left by failed starts — on exit they
+  delete the shared pidfile + sockets in `_lima/_networks/user-v2/` out from under the live
+  one. The running VM keeps working; the files are recreated on the next colima start.
 
 ## Backups
 - **Shared Postgres: Coolify scheduled backup** id `wsok6jma1m44thioe1ae009t` —

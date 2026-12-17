@@ -7,6 +7,10 @@
 - [ ] **Events Phase 0:** review + send the [Everout outreach email](everout-outreach-draft.md); greenlight shadow ingestion → [events-plan](events-plan.md)
 
 ## Next
+- [ ] 🏙️ Civic weekend build 1: `civic-recovery` category + 13 vector tags (slugs = vector slugs, see [[civic-stack]] architecture), corridor prompt rule, `/api/topics/:slug.json` loader
+- [ ] 🏙️ Civic: pipe Better Burnside signups through subscribe flow with `source="betterburnside"`
+- [ ] 🏙️ Civic weekend build 2: Claude-drafted digest (30-min edit target) + EQRB keyword watcher section
+- [ ] 🏙️ Pull real subscriber/open-rate numbers → report to civic-stack baseline (momentum plan)
 - [ ] Decide: is "Light on what matters for Portland" fully retired? It's still in `<title>`/meta description and README (visible taglines now say "Every Portland story…")
 - [ ] Events Phase 1: shadow ingestion (Tier A feeds + first venue JSON-LD) with all quality gates — build only after Phase 0
 
