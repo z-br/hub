@@ -16,7 +16,8 @@ Status legend: 🟢 done · 🟡 in progress · ⛔ blocked
 | Piece | Value |
 |---|---|
 | Coolify API | `https://ccc.zebraproject.org` |
-| Server | `localhost` · `pf5pdmdxtiuuwqj563yl4l04` · `10.0.1.1` (Coolify-internal) · **LAN/SSH `192.168.50.138`** (Mac mini `Cosmos-Mac-mini.local`, macOS 26, Apple Silicon; Docker runs in a **Colima/Lima VM**) |
+| Server | `localhost` · `pf5pdmdxtiuuwqj563yl4l04` · `10.0.1.1` (Coolify-internal) · **LAN/SSH `192.168.50.139`** (DHCP on Wi-Fi — was `.138` until the 2026-12-22 move; `Cosmos-Mac-mini.local` resolves either way) (Mac mini, macOS 26, Apple Silicon; Docker runs in a **Colima/Lima VM**) |
+| Location / power | **Basement, on a UPS** since 2026-12-22. UPS is not connected to the Mac by USB, so macOS can't see battery state or shut down cleanly when it runs out. |
 | Build | Nixpacks (`next build` / `next start`, no Dockerfile) |
 | Source | GitHub (`z-br/*`), deploys from `main` via Coolify GitHub App `handsome-hummingbird` (installation `117895640`, all-repo access) |
 | Tunnel | Cloudflare **`TheRoseLight`** (`958ef22e-…`), remotely-managed → Traefik `localhost:80`. **Connector runs as a `cloudflared` process _inside_ the Colima VM** (not the Mac host, not a container): `/usr/bin/cloudflared --no-autoupdate tunnel run --token …`. Find it: `docker run --rm --pid=host alpine sh -c 'ps aux \| grep cloudflared'`. |
@@ -70,7 +71,7 @@ stack, so it uses Coolify's **Docker Compose** build pack instead:
 
 ### Host access (for ops / data migration, no Coolify UI)
 The Coolify host is **Colima on a Mac mini**: `ssh -i ~/.ssh/id_ed25519
-cosmo@192.168.50.138`, then use the Mac's `/opt/homebrew/bin/docker` (colima
+cosmo@192.168.50.139` (or `cosmo@Cosmos-Mac-mini.local`), then use the Mac's `/opt/homebrew/bin/docker` (colima
 context) directly — `colima ssh` fails non-interactively (lima not on PATH).
 Override for scripts: `DOCKER_HOST=unix:///Users/cosmo/.colima/default/docker.sock`
 and `DOCKER_CONFIG=/tmp/dkrcfg` (empty `{}`, to skip the `credsStore=desktop` helper).
@@ -86,7 +87,7 @@ Coolify's own Postgres (`coolify-db`) is **not** owned by role `postgres` (use t
   internet-reachable through this design. macOS **Application Firewall is OFF**
   (low impact given no port-forwarding, but defense-in-depth would turn it on).
 - **LAN ⚠️ — container ports are forwarded to `0.0.0.0` on the Mac**, so any device
-  on the home network can reach them at `192.168.50.138`, **bypassing Cloudflare**:
+  on the home network can reach them at the mini's LAN IP, **bypassing Cloudflare**:
   `:80`/`:443` Traefik (all apps by Host header), `:8000` **Coolify admin login**,
   `:6001-6002` realtime, `:8080` Traefik (no usable dashboard response — not exposed).
   Lima binds these on all interfaces (its SSH port-forward mux: the `ssh *:80…` LISTENs
@@ -116,9 +117,27 @@ Coolify's own Postgres (`coolify-db`) is **not** owned by role `postgres` (use t
   LaunchAgent `org.zebraproject.colima-unlock` runs `~/.local/bin/colima-unlock-stale-disk.sh`
   at login + every 60s; it acts only when the brew colima service is loaded-but-dead, no
   `limactl hostagent` exists, and the lock is present. Log: `/opt/homebrew/var/log/colima-unlock.log`.
-  Unattended recovery chain (verified 2026-12-02): `pmset autorestart 1` (power on after
-  power loss) → FileVault off → auto-login as `cosmo` → LaunchAgents load → lock cleared →
-  Colima + containers up. Doesn't cover a manual shutdown or a hung system.
+  Unattended recovery chain: UPS rides out short outages → `pmset autorestart 1` (power on
+  after power loss) → FileVault off → auto-login as `cosmo` → LaunchAgents load → lock
+  cleared → Colima + containers up. Doesn't cover a manual shutdown or a hung system.
+- **⚠️ Auto-login is NOT happening (found 2026-12-22).** Nothing on the host (Colima, every
+  container, every site) starts until `cosmo` logs in, because Colima is a per-user
+  LaunchAgent. After the 2026-12-22 move the mini booted at 13:55 and sat at the login window
+  (`login state: LoginwindowUIShown`) until a Screen Sharing login at 14:22 — 27 min down. The
+  2026-12-06 reboot shows the same gap (boot 16:52, login 18:32). `autoLoginUser` is `cosmo`
+  and `/etc/kcpassword` exists (dated 2026-03-10), so it's configured but not taking effect;
+  likely cause is a stale `kcpassword` (e.g. password changed since). **Fix:** System Settings →
+  Users & Groups → "Automatically log in as" → off, then back on to `cosmo` (re-enter the
+  password). Verify on the next reboot: `last | head` should show the `console` login within
+  a minute of `reboot time`. Read login timing with `/usr/bin/log show … --predicate
+  'process == "loginwindow" AND eventMessage CONTAINS "login state"'` (in zsh, a bare `log`
+  is a builtin, so use `/usr/bin/log`).
+- **VM SSH host key is pinned across boots (2026-12-02).** Lima gives the VM a new
+  cloud-init instance-id every start, so it regenerated its SSH host keys each boot and Coolify
+  (its `localhost` server = `root@10.0.1.1`, the VM) emailed "SSH host key changed". Fixed with
+  `/etc/cloud/cloud.cfg.d/99-keep-ssh-host-keys.cfg` (`ssh_deletekeys: false`) inside the VM;
+  key `ED25519 SHA256:LXVoFPs1VrpK06zu7MRwjOmEgLMfIXxCHCdVqH1aKnc` confirmed unchanged after
+  the 2026-12-22 reboot. Lost if the VM is recreated (`colima delete`) — re-add it then.
 - **VM-only crash (hostagent dies, host stays up) → next start hangs** at
   `Waiting for the essential requirement 3 of 3: "Explicitly start ssh ControlMaster"` and
   `colima status` hangs too: the old VM's SSH control master (`ssh: …/_lima/colima/ssh.sock [mux]`)
