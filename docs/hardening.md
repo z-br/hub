@@ -6,7 +6,7 @@
 > **Updated:** 2026-06-21.
 
 ## The setup
-- **Host:** Mac mini running **Colima** (a Linux VM) for Docker; Coolify orchestrates everything. Currently on home **WiFi** (`192.168.50.138`); plan is to move it behind a **MikroTik hEX (E50UG)** for network isolation.
+- **Host:** Mac mini running **Colima** (a Linux VM) for Docker; Coolify orchestrates everything. Currently on home **WiFi** (`192.168.50.139`, DHCP), in the basement on a **UPS** (since 2026-12-22); plan is to move it behind a **MikroTik hEX (E50UG)** for network isolation.
 - **Ingress:** Cloudflare **Tunnel** (`958ef22e-5c9f-45ca-952a-ccfd2098cbd5`) → Coolify Traefik on `localhost:80`. The tunnel is **outbound-only** — there are **no inbound ports forwarded** from the internet.
 - **Coolify dashboard:** `https://ccc.zebraproject.org` (also via the tunnel).
 - **Database:** one shared Postgres (`tkinv01f2fpidwklct4n9a8o`), **internal-only** (no published port), schema-per-project. Daily 07:05 UTC → S3 backup.
@@ -55,4 +55,4 @@ Verified: dashboard `/` → 302 to `cloudflareaccess.com`; `POST /webhooks/sourc
 ## Operational notes
 - **Coolify API automation** (`coolify.sh`, agent helpers) works because `/api/*` is **Bypass** (Coolify bearer token still required). If you ever tighten that bypass to a stricter policy, automation must send a Cloudflare **Service Token** (`CF-Access-Client-Id` / `CF-Access-Client-Secret`) or run over **Tailscale**.
 - **GitHub auto-deploy** posts to `/webhooks/source/github/events` (in the `handsome-hummingbird` GitHub App config). Keep `/webhooks/*` bypassed or deploys stop.
-- **Host access** to the internal DB / containers is LAN-only today (`ssh -i ~/.ssh/id_ed25519 cosmo@192.168.50.138`, then `/opt/homebrew/bin/docker` with the Colima socket). After the hEX move, use **Tailscale** instead.
+- **Host access** to the internal DB / containers is LAN-only today (`ssh -i ~/.ssh/id_ed25519 cosmo@192.168.50.139`, then `/opt/homebrew/bin/docker` with the Colima socket). After the hEX move, use **Tailscale** instead.

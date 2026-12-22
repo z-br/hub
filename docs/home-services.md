@@ -13,7 +13,8 @@
 |---|---|---|
 | **Runs** | Public web apps + their shared Postgres | Home Assistant, Immich, [Synology's own apps](#synology-packages) |
 | **Admin page** | Coolify: https://ccc.zebraproject.org | DSM: _fill in_ · Portainer: _fill in_ (usually `https://<nas-ip>:9443`) |
-| **LAN address** | `192.168.50.138` | _fill in_ |
+| **LAN address** | `192.168.50.139` (DHCP, Wi-Fi) | _fill in_ |
+| **Location / power** | Basement, on a UPS (since 2026-12-22) | _fill in_ |
 | **Docker runs in** | A Colima VM, managed by Coolify | Container Manager 24.0.2-1606, plus Portainer |
 | **How updates happen** | Push to `main`, Coolify deploys | By hand. Nothing updates itself. |
 | **Full details** | [deployment.md](deployment.md), [hardening.md](hardening.md) | This page |
